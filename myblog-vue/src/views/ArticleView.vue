@@ -38,7 +38,7 @@
         <div class="react-bar">
           <LxLike
             :model-value="liked"
-            :count="likeCount"
+            :count="likeTotal"
             @toggle="onLike"
           />
           <LxBookmark
