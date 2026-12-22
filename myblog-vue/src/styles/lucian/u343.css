@@ -1,0 +1,21 @@
+<!-- Lucian UX/UI Prompt #343 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#343 -->
+.u343{position:relative;width:340px;height:340px;border-radius:28px;background:var(--ux-surface);box-shadow:0 0 0 1px var(--ux-line),0 30px 60px -36px var(--ux-shadow-strong);overflow:hidden}
+.u343-sc{position:absolute;inset:0;overflow-y:auto;padding:22px 22px 60px;scrollbar-width:none;outline:none}
+.u343-sc::-webkit-scrollbar{display:none}
+.u343-sc h3{margin:0;font-size:22px;font-weight:880;letter-spacing:-.04em}
+.u343-sc small{display:block;margin:4px 0 14px;font-size:12px;font-weight:700;color:var(--ux-ink-3)}
+.u343-sc p{margin:0 0 14px;font-size:14.5px;line-height:1.75;color:var(--ux-ink-2)}
+.u343-sc i{display:block;height:110px;margin:0 0 14px;border-radius:16px;background:linear-gradient(135deg,#FFE3E3,#E5DBFF)}
+.u343-up{position:absolute;right:16px;bottom:16px;width:52px;height:52px;border:0;padding:0;border-radius:50%;background:var(--ux-ink);color:var(--ux-page);box-shadow:0 12px 24px -10px var(--ux-shadow-strong);opacity:0;transform:translateY(20px) scale(.6);pointer-events:none;transition:opacity .3s,transform .5s var(--ux-spring)}
+.u343.show .u343-up{opacity:1;transform:none;pointer-events:auto}
+.u343-up svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.u343-ring{fill:none;stroke:var(--ux-accent);stroke-width:3;stroke-linecap:round;transform:rotate(-90deg);transform-origin:26px 26px}
+.u343-ar{fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;transition:opacity .2s}
+.u343-rk{opacity:0}
+.u343-rk .b{fill:currentColor}
+.u343-rk .w{fill:var(--ux-accent)}
+.u343-rk .f{fill:#FF922B;transform-box:fill-box;transform-origin:50% 0}
+.u343.fly .u343-ar{opacity:0}
+.u343.fly .u343-rk{opacity:1}
+.u343.fly .u343-rk .f{animation:u343-fl .12s linear infinite alternate}
+@keyframes u343-fl{to{transform:scaleY(1.6)}}
