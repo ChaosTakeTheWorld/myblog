@@ -109,35 +109,37 @@ onBeforeUnmount(() => {
 <style>
 @import '@/styles/lucian/u012.css';
 
-/* 布局适配：原元素是 300×250 居中演示框，改为可内嵌卡片的横向小组件 */
-.u012 {
+/* 布局适配：与喜欢按钮保持同尺寸、同垂直结构（56px 按钮 + 22px 文案行），保证互动条对齐 */
+.ux.u012 {
   width: auto;
   height: auto;
-  flex-direction: row;
+  flex-direction: column;
   align-items: center;
   justify-content: flex-start;
-  gap: 12px;
+  gap: 10px;
 }
 
-.u012-btn {
-  width: 52px;
-  height: 52px;
+.ux.u012 .u012-btn {
+  width: 56px;
+  height: 56px;
   border-radius: 16px;
   box-shadow: 0 0 0 1px var(--ux-line), 0 12px 22px -16px var(--ux-shadow-strong);
 }
 
-.u012-icon {
-  left: 15px;
-  top: 12px;
+.ux.u012 .u012-icon {
+  left: 17px;
+  top: 14px;
   width: 22px;
   height: 28px;
 }
 
-.u012-ring {
+.ux.u012 .u012-ring {
   border-radius: 18px;
 }
 
-.u012-meta {
+.ux.u012 .u012-meta {
   font-size: 13.5px;
+  line-height: 22px;
+  min-height: 22px;
 }
 </style>

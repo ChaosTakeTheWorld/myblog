@@ -124,43 +124,38 @@ onBeforeUnmount(() => {
 <style>
 @import '@/styles/lucian/u022.css';
 
-/* 布局适配：原元素是 280×240 居中演示框，改为可内嵌文章页的横向小组件 */
-.u022 {
+/* 布局适配：与收藏按钮保持同尺寸、同垂直结构（56px 按钮 + 22px 文案行），保证互动条对齐 */
+.ux.u022 {
   width: auto;
   height: auto;
-  flex-direction: row;
+  flex-direction: column;
   align-items: center;
   justify-content: flex-start;
-  gap: 12px;
+  gap: 10px;
 }
 
-.u022-btn {
-  width: 64px;
-  height: 64px;
+.ux.u022 .u022-btn {
+  width: 56px;
+  height: 56px;
   box-shadow: 0 0 0 1px var(--ux-line), 0 12px 22px -16px var(--ux-shadow-strong);
 }
 
-.u022-heart {
-  width: 30px;
-  height: 30px;
-  margin: -13px 0 0 -15px;
+.ux.u022 .u022-heart {
+  width: 28px;
+  height: 28px;
+  margin: -14px 0 0 -14px;
 }
 
-.u022-ring {
-  width: 84px;
-  height: 84px;
-  margin: -42px;
+.ux.u022 .u022-ring {
+  width: 78px;
+  height: 78px;
+  margin: -39px;
   border-width: 8px;
 }
 
-.u022-meta {
+.ux.u022 .u022-meta {
   font-size: 13.5px;
-}
-
-@media (max-width: 480px) {
-  .u022-btn {
-    width: 56px;
-    height: 56px;
-  }
+  line-height: 22px;
+  min-height: 22px;
 }
 </style>
