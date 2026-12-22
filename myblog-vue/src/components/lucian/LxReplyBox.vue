@@ -24,12 +24,12 @@
       ></textarea>
       <div class="u028-foot">
         <slot name="tools" />
-        <span class="u028-ring" aria-hidden="true">
-          <svg viewBox="0 0 30 30">
+        <span class="u028-ring" role="img" :title="counterTip" :aria-label="counterTip">
+          <svg viewBox="0 0 30 30" aria-hidden="true">
             <circle class="bg" cx="15" cy="15" r="12" />
             <circle class="fg" cx="15" cy="15" r="12" />
           </svg>
-          <span class="u028-left">{{ rest }}</span>
+          <span class="u028-left" aria-hidden="true">{{ rest }}</span>
         </span>
         <span class="u028-sep" aria-hidden="true"></span>
         <button
@@ -71,6 +71,12 @@ const isNear = computed(() => rest.value <= 20 && rest.value >= 0)
 const isOver = computed(() => rest.value < 0)
 const progress = computed(() => Math.min(1, count.value / props.maxlength).toFixed(3))
 const blocked = computed(() => count.value === 0 || isOver.value)
+
+/** 计数环的悬停提示与读屏文案：明确说明剩余可输入字数 */
+const counterTip = computed(() => {
+  if (rest.value < 0) return `已超出 ${-rest.value} 字（上限 ${props.maxlength} 字）`
+  return `还可输入 ${rest.value} 字（上限 ${props.maxlength} 字）`
+})
 
 function grow() {
   const ta = taEl.value
@@ -141,6 +147,23 @@ onMounted(() => {
   grid-template-columns: 1fr 1fr;
   gap: 10px;
   margin-bottom: 12px;
+}
+
+/* 计数环：常显剩余字数并带悬停提示，避免看起来像没有功能的装饰圈 */
+.ux.u028 .u028-left {
+  opacity: 1;
+  color: var(--ux-ink-3);
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.ux.u028.is-near .u028-left {
+  color: var(--ux-warn);
+}
+
+.ux.u028.is-over .u028-left {
+  opacity: 1;
+  color: var(--ux-danger);
 }
 
 @media (max-width: 560px) {
