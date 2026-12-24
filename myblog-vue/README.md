@@ -195,5 +195,6 @@ myblog-vue/
   （删除文章/博客的级联、删除分类文章归入未分类、评论增删重算 `n_re` 等）。
 - **报错**：`http.js` 统一抛出带后端 `message` 的 `ApiError`，页面按场景用表单内联提示或 Toast 展示。
 - **401**：除登录态恢复接口外，任何请求返回 401/40100 都会清空会话并跳转 `/login?redirect=...`。
-- **分页**：目前沿用前端本地分页（列表接口不传 `page`/`pageSize` 返回全量数组），数据量较大时可改为服务端分页。
+- **分页**：首页文章列表已改为服务端分页（`HomeView.vue` 携带 `page`、`pageSize`、`cId`、`keyword`、`date`、`sort` 请求 `GET /api/articles`，根据返回的 `{ list, total }` 渲染列表与分页器）；侧栏等轻量同步读取仍走缓存。
+- **点赞 / 收藏**：`useReactions` 调用 `reactionApi`（`GET` / `PUT /api/articles/:id/reactions`）读写后端 SQLite，访客身份由后端签发的 HttpOnly Cookie `myblog_vid` 自动维护。
 - **撤销**：后端没有软删除，删除确认弹窗与 Toast 已去掉「撤销」入口。

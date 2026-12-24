@@ -34,7 +34,7 @@
           @quote="onQuote"
         />
 
-        <!-- 互动条 -->
+        <!-- 互动条（点赞与收藏持久化到后端数据库） -->
         <div class="react-bar">
           <LxLike
             :model-value="liked"
@@ -146,7 +146,7 @@ const props = defineProps({
 })
 
 const router = useRouter()
-const { isLiked, likeCount, setLiked, isBookmarked, setBookmarked, bookmarkCount } = useReactions()
+const { isLiked, likeCount, setLiked, isBookmarked, setBookmarked, bookmarkCount, fetchReactions } = useReactions()
 
 const article = computed(() => getArticle(props.id))
 const paragraphs = computed(() => (article.value ? toParagraphs(article.value.n_content) : []))
@@ -157,7 +157,17 @@ const next = computed(() => (article.value ? getNextArticle(article.value.n_id) 
 const liked = computed(() => (article.value ? isLiked(article.value.n_id) : false))
 const likeTotal = computed(() => (article.value ? likeCount(article.value.n_id) : 0))
 const bookmarked = computed(() => (article.value ? isBookmarked(article.value.n_id) : false))
-const bookmarkTotal = computed(() => bookmarkCount())
+const bookmarkTotal = computed(() => (article.value ? bookmarkCount(article.value.n_id) : 0))
+
+watch(
+  () => props.id,
+  (id) => {
+    if (getArticle(id)) {
+      fetchReactions(id).catch((err) => pushToast((err && err.message) || '互动状态加载失败'))
+    }
+  },
+  { immediate: true }
+)
 
 /* ===== 阅读量：进入文章时 +1（原 UpdateHit） ===== */
 
@@ -208,17 +218,33 @@ watch(
   { immediate: true }
 )
 
-/* ===== 互动 ===== */
+/* ===== 互动（点赞与收藏调用后端接口持久化） ===== */
 
-function onLike(on) {
-  if (!article.value) return
-  setLiked(article.value.n_id, on)
+const reactBusy = ref(false)
+
+async function onLike(on) {
+  if (!article.value || reactBusy.value) return
+  reactBusy.value = true
+  try {
+    await setLiked(article.value.n_id, on)
+  } catch (err) {
+    pushToast((err && err.message) || '点赞操作失败，请稍后重试')
+  } finally {
+    reactBusy.value = false
+  }
 }
 
-function onBookmark(on) {
-  if (!article.value) return
-  setBookmarked(article.value.n_id, on)
-  pushToast(on ? '已加入收藏' : '已取消收藏')
+async function onBookmark(on) {
+  if (!article.value || reactBusy.value) return
+  reactBusy.value = true
+  try {
+    await setBookmarked(article.value.n_id, on)
+    pushToast(on ? '已加入收藏' : '已取消收藏')
+  } catch (err) {
+    pushToast((err && err.message) || '收藏操作失败，请稍后重试')
+  } finally {
+    reactBusy.value = false
+  }
 }
 
 /* ===== 评论 ===== */

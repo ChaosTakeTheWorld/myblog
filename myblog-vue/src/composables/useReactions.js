@@ -1,44 +1,26 @@
 /**
- * 点赞与收藏 —— 原项目没有的能力，作为重构后的增强
- * 数据保存在 localStorage，按文章 id 记录用户是否点过、收藏过，以及点赞总数。
+ * 点赞与收藏 —— 后端持久化版本
+ * 状态与计数保存在后端 SQLite（article_reaction 表），匿名访客身份由 HttpOnly Cookie（myblog_vid）识别；
+ * 本模块只维护响应式视图缓存：进入文章时拉取最新状态，切换时先调用接口，成功后再更新本地缓存。
  */
 
-import { reactive, watch } from 'vue'
+import { reactive } from 'vue'
+import { reactionApi } from '@/api/blog'
 
-const STORAGE_KEY = 'myblog-vue:reactions:v1'
+const state = reactive({
+  liked: {},
+  bookmarked: {},
+  likeCount: {},
+  bookmarkCount: {}
+})
 
-function load() {
-  try {
-    const raw = localStorage.getItem(STORAGE_KEY)
-    if (raw) {
-      const parsed = JSON.parse(raw)
-      if (parsed && typeof parsed === 'object') {
-        return {
-          liked: parsed.liked || {},
-          bookmarked: parsed.bookmarked || {},
-          likeCount: parsed.likeCount || {}
-        }
-      }
-    }
-  } catch (e) {
-    // 忽略，回落到空记录
-  }
-  return { liked: {}, bookmarked: {}, likeCount: {} }
+function applySummary(nId, summary) {
+  const id = Number(nId)
+  state.liked[id] = !!summary.liked
+  state.bookmarked[id] = !!summary.bookmarked
+  state.likeCount[id] = Number(summary.likeCount) || 0
+  state.bookmarkCount[id] = Number(summary.bookmarkCount) || 0
 }
-
-const state = reactive(load())
-
-watch(
-  state,
-  () => {
-    try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state))
-    } catch (e) {
-      // 忽略
-    }
-  },
-  { deep: true }
-)
 
 export function useReactions() {
   function isLiked(nId) {
@@ -49,28 +31,30 @@ export function useReactions() {
     return state.likeCount[nId] || 0
   }
 
-  function setLiked(nId, on) {
-    const cur = state.likeCount[nId] || 0
-    if (on && !state.liked[nId]) {
-      state.liked[nId] = true
-      state.likeCount[nId] = cur + 1
-    } else if (!on && state.liked[nId]) {
-      delete state.liked[nId]
-      state.likeCount[nId] = Math.max(0, cur - 1)
-    }
-  }
-
   function isBookmarked(nId) {
     return !!state.bookmarked[nId]
   }
 
-  function setBookmarked(nId, on) {
-    if (on) state.bookmarked[nId] = true
-    else delete state.bookmarked[nId]
+  function bookmarkCount(nId) {
+    return state.bookmarkCount[nId] || 0
   }
 
-  function bookmarkCount() {
-    return Object.keys(state.bookmarked).length
+  async function fetchReactions(nId) {
+    const summary = await reactionApi.get(nId)
+    applySummary(nId, summary)
+    return summary
+  }
+
+  async function setLiked(nId, on) {
+    const summary = await reactionApi.set(nId, 'like', !!on)
+    applySummary(nId, summary)
+    return summary
+  }
+
+  async function setBookmarked(nId, on) {
+    const summary = await reactionApi.set(nId, 'bookmark', !!on)
+    applySummary(nId, summary)
+    return summary
   }
 
   return {
@@ -80,6 +64,7 @@ export function useReactions() {
     setLiked,
     isBookmarked,
     setBookmarked,
-    bookmarkCount
+    bookmarkCount,
+    fetchReactions
   }
 }

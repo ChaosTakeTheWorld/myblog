@@ -28,7 +28,7 @@ export const blogApi = {
 /* ===== 文章与评论（6.2 / 6.4.1 / 6.4.3） ===== */
 
 export const articleApi = {
-  list: () => get('/articles'),
+  list: (query) => get('/articles', { query }),
   replies: (id) => get(`/articles/${id}/replies`),
   hit: (id) => post(`/articles/${id}/hit`),
   createReply: (id, data) => post(`/articles/${id}/replies`, data),
@@ -36,6 +36,11 @@ export const articleApi = {
   update: (id, data) => put(`/articles/${id}`, data),
   remove: (id) => del(`/articles/${id}`),
   batchRemove: (ids) => post('/articles/batch-delete', { ids })
+}
+
+export const reactionApi = {
+  get: (nId) => get(`/articles/${nId}/reactions`),
+  set: (nId, kind, active) => put(`/articles/${nId}/reactions`, { kind, active })
 }
 
 export const replyApi = {

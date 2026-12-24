@@ -74,8 +74,9 @@ import LxTabs from '@/components/lucian/LxTabs.vue'
 import LxSkeleton from '@/components/lucian/LxSkeleton.vue'
 import LxEmpty from '@/components/lucian/LxEmpty.vue'
 import LxPagination from '@/components/lucian/LxPagination.vue'
-import { db, listArticles, categoryName, getStats } from '@/data/store'
-import { dateOnly } from '@/utils/format'
+import { db, categoryName, getStats } from '@/data/store'
+import { articleApi } from '@/api/blog'
+import { pushToast } from '@/composables/useToast'
 
 const props = defineProps({
   cId: { type: [String, Number], default: null }
@@ -102,18 +103,10 @@ const page = computed(() => Math.max(1, Number(route.query.page) || 1))
 
 const hasFilter = computed(() => !!cId.value || !!keyword.value || !!date.value)
 
-const filtered = computed(() => {
-  const rows = listArticles({ cId: cId.value, keyword: keyword.value, sort: sort.value })
-  if (!date.value) return rows
-  return rows.filter((a) => dateOnly(a.n_date) === date.value)
-})
-
-const total = computed(() => filtered.value.length)
+/* 列表数据来自后端分页接口，不再对全量缓存做本地 slice */
+const paged = ref([])
+const total = ref(0)
 const totalPages = computed(() => Math.max(1, Math.ceil(total.value / PAGE_SIZE)))
-const paged = computed(() => {
-  const p = Math.min(page.value, totalPages.value)
-  return filtered.value.slice((p - 1) * PAGE_SIZE, p * PAGE_SIZE)
-})
 
 const heroTitle = computed(() => {
   const b = db.blogs[0]
@@ -152,21 +145,46 @@ const emptySuggestions = computed(() => {
   return list
 })
 
-/* ===== 切换筛选时短暂显示骨架屏，避免列表跳动 ===== */
+/* ===== 服务端分页：筛选/排序/页码变化时请求后端分页接口 ===== */
 
 const loading = ref(false)
-let loadTimer = 0
+let loadSeq = 0
 
-watch([cId, keyword, date, sort, page], () => {
+async function loadArticles() {
+  const seq = ++loadSeq
   loading.value = true
-  clearTimeout(loadTimer)
-  loadTimer = setTimeout(() => {
-    loading.value = false
-  }, 160)
-})
+  try {
+    const res = await articleApi.list({
+      cId: cId.value || undefined,
+      keyword: keyword.value || undefined,
+      date: date.value || undefined,
+      sort: sort.value || undefined,
+      page: page.value,
+      pageSize: PAGE_SIZE
+    })
+    if (seq !== loadSeq) return
+    const maxPage = Math.max(1, Math.ceil((res.total || 0) / PAGE_SIZE))
+    if (page.value > maxPage) {
+      patch({ page: maxPage > 1 ? String(maxPage) : '' }, false)
+      return
+    }
+    paged.value = res.list || []
+    total.value = res.total || 0
+  } catch (err) {
+    if (seq !== loadSeq) return
+    paged.value = []
+    total.value = 0
+    pushToast((err && err.message) || '文章列表加载失败，请稍后重试')
+  } finally {
+    if (seq === loadSeq) loading.value = false
+  }
+}
+
+watch([cId, keyword, date, sort, page], loadArticles, { immediate: true })
 
 onBeforeUnmount(() => {
-  clearTimeout(loadTimer)
+  // 使未完成的请求回调失效，避免组件卸载后写入
+  loadSeq++
 })
 
 /* ===== 更新 URL ===== */
